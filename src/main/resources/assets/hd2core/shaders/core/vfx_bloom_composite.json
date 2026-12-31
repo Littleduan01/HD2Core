@@ -1,0 +1,8 @@
+{
+  "vertex": "hd2core:vfx_screen",
+  "fragment": "hd2core:vfx_bloom_composite",
+  "samplers": [{"name": "Sampler0"}],
+  "uniforms": [
+    {"name": "Strength", "type": "float", "count": 1, "values": [1.0]}
+  ]
+}

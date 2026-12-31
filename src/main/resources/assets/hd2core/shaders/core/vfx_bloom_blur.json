@@ -1,0 +1,8 @@
+{
+  "vertex": "hd2core:vfx_screen",
+  "fragment": "hd2core:vfx_bloom_blur",
+  "samplers": [{"name": "Sampler0"}],
+  "uniforms": [
+    {"name": "Step", "type": "float", "count": 2, "values": [0.0, 0.0]}
+  ]
+}

@@ -1,0 +1,101 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.143'
+}
+
+// ============================================================
+// HD2Core build script
+// Minecraft : 1.21.1
+// NeoForge  : 21.1.249
+// Java      : 21
+// Encoding  : UTF-8
+// ============================================================
+
+group = project.mod_group_id
+version = project.mod_version
+base.archivesName = project.mod_id
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+    withSourcesJar()
+}
+
+neoForge {
+    // NeoForge version to compile against - see gradle.properties
+    version = project.neoforge_version
+
+    // Fail the build if an access transformer targets something that does not exist
+    validateAccessTransformers = true
+
+    runs {
+        client {
+            client()
+            gameDirectory = project.file('run/client')
+        }
+        server {
+            server()
+            gameDirectory = project.file('run/server')
+        }
+    }
+}
+
+repositories {
+    mavenLocal()
+}
+
+dependencies {
+    // HD2Core is intentionally dependency-free:
+    // no TaCZ, no GeckoLib, no Fabric API, no Mixin.
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs << '-Xlint:all,-serial,-processing'
+}
+
+tasks.withType(Javadoc).configureEach {
+    options.encoding = 'UTF-8'
+    options.addStringOption('Xdoclint:none', '-quiet')
+}
+
+// Expand metadata placeholders inside neoforge.mods.toml
+tasks.named('processResources', ProcessResources).configure {
+    var expandProps = [
+            'minecraft_version'      : project.minecraft_version,
+            'minecraft_version_range': project.minecraft_version_range,
+            'neoforge_version'       : project.neoforge_version,
+            'neoforge_version_range' : project.neoforge_version_range,
+            'mod_id'                 : project.mod_id,
+            'mod_name'               : project.mod_name,
+            'mod_version'            : project.mod_version,
+            'mod_authors'            : project.mod_authors,
+            'mod_description'        : project.mod_description,
+            'mod_license'            : project.mod_license,
+            'hd2_protocol_version'   : project.hd2_protocol_version
+    ]
+    filesMatching(['META-INF/neoforge.mods.toml', 'hd2core-build.properties']) {
+        expand expandProps
+    }
+}
+
+jar {
+    manifest {
+        attributes([
+                'Specification-Title'     : project.mod_name,
+                'Specification-Vendor'    : project.mod_authors,
+                'Specification-Version'   : '1',
+                'Implementation-Title'    : project.name,
+                'Implementation-Version'  : project.jar.archiveVersion,
+                'Implementation-Vendor'   : project.mod_authors,
+                'Implementation-Timestamp': new Date().format("yyyy-MM-dd'T'HH:mm:ssZ")
+        ])
+    }
+}
+
+// single pure-JDK shared protocol source root
+sourceSets.main.java.srcDir('shared/hd2-protocol/src/main/java')
+
+// cross-classloader pure-JDK JVM service bridge (shares map via System.getProperties)
+sourceSets.main.java.srcDir('shared/hd2-service-bridge/src/main/java')
